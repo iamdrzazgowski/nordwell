@@ -4,7 +4,7 @@ import { headers } from 'next/headers';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { getPreferences } from '@/lib/repositories/settings.repository';
-import { DEFAULT_PREFERENCES } from '@/features/settings/types';
+import { DEFAULT_PREFERENCES } from '@/lib/preferences';
 
 /**
  * React.cache() deduplicates the session + portfolio lookup within a single

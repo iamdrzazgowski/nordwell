@@ -12,9 +12,8 @@ import {
     monthlyReturns,
     type ValueSample,
 } from '@/lib/analytics/performance';
-import { toCategory } from '@/lib/asset-category';
+import { toCategory, type Category } from '@/lib/categories';
 import { requirePortfolio } from '@/lib/auth-helpers';
-import type { Category } from '@/lib/data';
 import { fmtCurrency, fmtPct } from '@/lib/format';
 import { BENCHMARK, getBenchmarkHistory } from '@/lib/market-data/benchmark';
 import { valuePortfolio } from '@/lib/portfolio-valuation';
@@ -77,14 +76,19 @@ export default async function AnalyticsPage() {
         valuePortfolio({ ...portfolio, holdings }, { strictFx: false }),
     );
 
-    const [dbHoldings, transactionTimes, benchmark, valuation] =
-        await Promise.all([
-            holdingsPromise,
-            transactionTimesPromise,
-            benchmarkPromise,
-            valuationPromise,
-        ]);
-    const snapshotSamples = await snapshotPromise;
+    const [
+        dbHoldings,
+        transactionTimes,
+        benchmark,
+        valuation,
+        snapshotSamples,
+    ] = await Promise.all([
+        holdingsPromise,
+        transactionTimesPromise,
+        benchmarkPromise,
+        valuationPromise,
+        snapshotPromise,
+    ]);
     const currency = portfolio.baseCurrency;
 
     const enriched: AnalyticsHolding[] = dbHoldings.map((h, i) => {

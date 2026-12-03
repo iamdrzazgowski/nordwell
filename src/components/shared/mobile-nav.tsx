@@ -20,21 +20,7 @@ import { useGlobalSearch } from '@/components/shared/global-search';
 import { LogoutButton } from '@/components/shared/logout-button';
 import { useSession } from '@/lib/auth-client';
 import { cn } from '@/lib/utils';
-
-function getInitials(name?: string | null, email?: string | null) {
-    if (name) {
-        const initials = name
-            .trim()
-            .split(/\s+/)
-            .map((p) => p[0])
-            .join('')
-            .slice(0, 2)
-            .toUpperCase();
-        if (initials) return initials;
-    }
-    if (email) return email.slice(0, 2).toUpperCase();
-    return '??';
-}
+import { getInitials } from '@/lib/user-initials';
 
 const tabClass =
     'relative flex flex-col items-center justify-center gap-1 py-2.5 text-[10.5px] font-medium text-muted-foreground transition-colors duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring';

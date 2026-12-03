@@ -6,9 +6,8 @@ import {
 } from '@/features/watchlist/components/watchlist-table';
 import { PageHeader } from '@/components/shared/page-header';
 import { requirePortfolio } from '@/lib/auth-helpers';
-import {
-    getAssetPriceHistory,
-} from '@/lib/repositories/asset.repository';
+import { toCategory } from '@/lib/categories';
+import { getAssetPriceHistory } from '@/lib/repositories/asset.repository';
 import { getWatchlist } from '@/lib/repositories/watchlist.repository';
 
 export default async function WatchlistPage() {
@@ -31,12 +30,7 @@ export default async function WatchlistPage() {
             return {
                 ticker: item.asset.ticker,
                 name: item.asset.name,
-                cat:
-                    item.asset.category === 'CRYPTO'
-                        ? 'Crypto'
-                        : item.asset.category === 'ETF'
-                          ? 'ETFs'
-                          : 'Stocks',
+                cat: toCategory(item.asset.category),
                 price:
                     item.asset.lastPrice != null
                         ? Number(item.asset.lastPrice)

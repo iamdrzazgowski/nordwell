@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils';
-import type { Category } from '@/lib/data';
+import type { Category } from '@/lib/categories';
 
 /**
  * Monochrome ticker tile. Category is conveyed by the label itself, not by

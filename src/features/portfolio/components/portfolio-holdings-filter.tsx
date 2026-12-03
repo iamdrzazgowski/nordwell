@@ -4,7 +4,8 @@ import * as React from 'react';
 
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { HoldingsTable } from '@/features/portfolio/components/holdings-table';
-import type { Category, EnrichedHolding } from '@/lib/data';
+import type { Category } from '@/lib/categories';
+import type { EnrichedHolding } from '@/features/portfolio/types';
 
 export function PortfolioHoldingsFilter({
     enriched,

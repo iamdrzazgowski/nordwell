@@ -16,7 +16,7 @@ import {
 } from '@/components/ui/dialog';
 
 import { AssetSearchField } from '@/components/shared/asset-search-field';
-import type { AssetSearchResult } from '@/lib/repositories/asset.repository';
+import type { AssetSearchResult } from '@/lib/asset-types';
 
 export function NewOrderDialog() {
     const router = useRouter();

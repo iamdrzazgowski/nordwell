@@ -1,4 +1,5 @@
-// import 'server-only';
+// Deliberately not `import 'server-only'`: this module is also loaded by plain
+// Node scripts (scripts/db-clear.ts), where that package throws.
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../../generated/prisma/client';

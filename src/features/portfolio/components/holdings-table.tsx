@@ -13,7 +13,7 @@ import {
 import { AvatarBadge } from '@/components/shared/avatar-badge';
 import { Delta } from '@/components/shared/delta';
 import { fmtCurrency, fmtNum, fmtSignedCurrency } from '@/lib/format';
-import type { EnrichedHolding } from '@/lib/data';
+import type { EnrichedHolding } from '@/features/portfolio/types';
 
 export function HoldingsTable({
     rows,

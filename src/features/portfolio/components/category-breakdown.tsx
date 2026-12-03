@@ -1,6 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Delta } from '@/components/shared/delta';
-import { CATEGORY_COLORS, type Category, type EnrichedHolding } from '@/lib/data';
+import { CATEGORY_COLORS, type Category } from '@/lib/categories';
+import type { EnrichedHolding } from '@/features/portfolio/types';
 import { fmtCurrency } from '@/lib/format';
 
 export function CategoryBreakdown({

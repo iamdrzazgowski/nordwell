@@ -7,12 +7,12 @@ import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/componen
 import { AvatarBadge } from '@/components/shared/avatar-badge';
 import { Delta } from '@/components/shared/delta';
 import { fmtCurrency, fmtSignedCurrency } from '@/lib/format';
-import type { Category } from '@/lib/data';
+import type { AssetCategory } from '@/lib/categories';
 
 export interface HoldingPreviewItem {
     t: string;
     name: string;
-    cat: Category;
+    cat: AssetCategory;
     value: number;
     pl: number;
     plPct: number;

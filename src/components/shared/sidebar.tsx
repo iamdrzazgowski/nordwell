@@ -7,20 +7,7 @@ import { cn } from '@/lib/utils';
 import { NordwellLogo } from '@/components/shared/nordwell-logo';
 import { LogoutButton } from '@/components/shared/logout-button';
 import { useSession } from '@/lib/auth-client';
-
-function getInitials(name?: string | null, email?: string | null) {
-    if (name) {
-        const parts = name.trim().split(/\s+/);
-        const initials = parts
-            .map((p) => p[0])
-            .join('')
-            .slice(0, 2)
-            .toUpperCase();
-        if (initials) return initials;
-    }
-    if (email) return email.slice(0, 2).toUpperCase();
-    return '??';
-}
+import { getInitials } from '@/lib/user-initials';
 
 export function Sidebar() {
     const pathname = usePathname();

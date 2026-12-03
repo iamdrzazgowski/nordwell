@@ -1,6 +1,7 @@
 import { AppShell } from '@/components/shared/app-shell';
 import { PageHeader } from '@/components/shared/page-header';
 import { requirePortfolio } from '@/lib/auth-helpers';
+import { toCategory } from '@/lib/categories';
 import { getTransactionsForPortfolio } from '@/lib/repositories/transaction.repository';
 import {
     TransactionsTable,
@@ -19,12 +20,7 @@ export default async function TransactionsPage() {
             date: tx.executedAt.toISOString(),
             ticker: tx.asset.ticker,
             name: tx.asset.name,
-            cat:
-                tx.asset.category === 'ETF'
-                    ? 'ETFs'
-                    : tx.asset.category === 'CRYPTO'
-                      ? 'Crypto'
-                      : 'Stocks',
+            cat: toCategory(tx.asset.category),
             type: tx.type === 'BUY' ? 'buy' : 'sell',
             qty,
             price,

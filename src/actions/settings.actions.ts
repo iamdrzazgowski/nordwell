@@ -9,7 +9,7 @@ import {
     getPreferences,
     updatePreferences,
 } from '@/lib/repositories/settings.repository';
-import { CURRENCIES, THEMES, type Theme } from '@/features/settings/types';
+import { CURRENCIES, THEMES, type Theme } from '@/lib/preferences';
 
 const preferencesSchema = z.object({
     currency: z.enum(CURRENCIES),

@@ -7,7 +7,7 @@ import {
     type Currency,
     type Preferences,
     type Theme,
-} from '@/features/settings/types';
+} from '@/lib/preferences';
 
 const THEME_TO_DB = { system: 'SYSTEM', light: 'LIGHT', dark: 'DARK' } as const;
 const THEME_FROM_DB = {

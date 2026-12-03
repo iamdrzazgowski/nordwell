@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import { Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -43,6 +43,14 @@ export function BuySellPanel({
     const [qty, setQty] = useState('');
     const [toast, setToast] = useState('');
     const [isPending, startTransition] = useTransition();
+    const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    useEffect(
+        () => () => {
+            if (toastTimer.current) clearTimeout(toastTimer.current);
+        },
+        [],
+    );
 
     const price =
         priceMode === 'market' ? marketPrice : parseFloat(customPrice) || 0;
@@ -68,7 +76,8 @@ export function BuySellPanel({
     function flash(msg: string) {
         setToast(msg);
         setQty('');
-        setTimeout(() => setToast(''), 2200);
+        if (toastTimer.current) clearTimeout(toastTimer.current);
+        toastTimer.current = setTimeout(() => setToast(''), 2200);
     }
 
     function handleBuy() {

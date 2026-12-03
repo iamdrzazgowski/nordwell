@@ -5,7 +5,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { Loader2, Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { AvatarBadge } from '@/components/shared/avatar-badge';
-import type { AssetSearchResult } from '@/lib/repositories/asset.repository';
+import type { AssetSearchResult } from '@/lib/asset-types';
 import { fmtCurrency } from '@/lib/format';
 import { cn } from '@/lib/utils';
 

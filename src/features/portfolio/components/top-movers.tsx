@@ -6,11 +6,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { AvatarBadge } from '@/components/shared/avatar-badge';
 import { Delta } from '@/components/shared/delta';
 import { fmtCurrency } from '@/lib/format';
-import type { Category } from '@/lib/data';
+import type { AssetCategory } from '@/lib/categories';
 
 export interface TopMoverItem {
     t: string;
-    cat: Category;
+    cat: AssetCategory;
     price: number;
     day: number;
 }

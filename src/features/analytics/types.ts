@@ -1,9 +1,9 @@
-import type { Category } from '@/lib/data';
+import type { AssetCategory } from '@/lib/categories';
 
 /** Pozycja z wartościami w walucie bazowej portfela. */
 export interface AnalyticsHolding {
     t: string;
-    cat: Category;
+    cat: AssetCategory;
     value: number;
     invested: number;
     pl: number;

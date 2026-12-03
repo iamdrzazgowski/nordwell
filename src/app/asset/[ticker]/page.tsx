@@ -7,6 +7,7 @@ import { AvatarBadge } from '@/components/shared/avatar-badge';
 import { Delta } from '@/components/shared/delta';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { fmtCurrency, fmtNum, fmtSignedCurrency } from '@/lib/format';
+import { toCategory } from '@/lib/categories';
 import { requirePortfolio } from '@/lib/auth-helpers';
 import { getHoldingForAsset } from '@/lib/repositories/holding.repository';
 import { getFxRate } from '@/lib/market-data/fx';
@@ -71,12 +72,7 @@ export default async function AssetDetailPage({
     const dayChange = asset.dayChangePercent
         ? Number(asset.dayChangePercent)
         : 0;
-    const cat =
-        asset.category === 'ETF'
-            ? 'ETFs'
-            : asset.category === 'CRYPTO'
-              ? 'Crypto'
-              : 'Stocks';
+    const cat = toCategory(asset.category);
     const isCrypto = asset.category === 'CRYPTO';
     const holdingShares = holding ? holding.shares.toNumber() : 0;
     const holdingAvgCost = holding ? holding.avgCost.toNumber() : 0;

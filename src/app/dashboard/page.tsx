@@ -9,13 +9,13 @@ import { StatRow } from '@/features/portfolio/components/stat-row';
 import { TopMovers } from '@/features/portfolio/components/top-movers';
 import { fmtCurrency, fmtSignedCurrency } from '@/lib/format';
 import { requirePortfolio } from '@/lib/auth-helpers';
-import { toCategory } from '@/lib/asset-category';
+import { toCategory, type Category } from '@/lib/categories';
 import { getRatesToCurrency } from '@/lib/market-data/fx';
 import { valuePortfolio } from '@/lib/portfolio-valuation';
 import { getHoldingsByPortfolio } from '@/lib/repositories/holding.repository';
 import { getSnapshotPoints } from '@/lib/repositories/portfolio-snapshot.repository';
 import { getTransactionsForPortfolio } from '@/lib/repositories/transaction.repository';
-import type { Category } from '@/lib/data';
+import { enrichHoldings } from '@/features/portfolio/lib/enrich-holdings';
 import type { HoldingPreviewItem } from '@/features/portfolio/components/holdings-preview';
 import type { RecentTransactionItem } from '@/features/portfolio/components/recent-transactions';
 import type { TopMoverItem } from '@/features/portfolio/components/top-movers';
@@ -40,15 +40,19 @@ export default async function DashboardPage() {
         getSnapshotPoints(portfolio.id),
     ]);
 
-    const valuation = await valuePortfolio(
-        { ...portfolio, holdings: dbHoldings },
-        { strictFx: false },
-    );
     const currency = portfolio.baseCurrency;
-    const rates = await getRatesToCurrency(
-        dbHoldings.map((h) => h.asset.currency),
-        currency,
-    );
+    // Valuation and display rates are independent — resolve them concurrently
+    // instead of awaiting the portfolio valuation before starting FX lookups.
+    const [valuation, rates] = await Promise.all([
+        valuePortfolio(
+            { ...portfolio, holdings: dbHoldings },
+            { strictFx: false },
+        ),
+        getRatesToCurrency(
+            dbHoldings.map((h) => h.asset.currency),
+            currency,
+        ),
+    ]);
     const pl = valuation.holdingsValue - valuation.investedValue;
     const plPct =
         valuation.investedValue > 0 ? (pl / valuation.investedValue) * 100 : 0;
@@ -57,28 +61,17 @@ export default async function DashboardPage() {
         previousTotal > 0 ? (valuation.dayChangeValue / previousTotal) * 100 : 0;
     const chartPoints = withLivePoint(snapshotPoints, valuation.totalValue);
 
-    const previewHoldings: HoldingPreviewItem[] = dbHoldings
-        .map((h) => {
-            const rate = rates.get(h.asset.currency) ?? 1;
-            const shares = h.shares.toNumber();
-            const avg = h.avgCost.toNumber() * rate;
-            const price =
-                h.asset.lastPrice != null
-                    ? Number(h.asset.lastPrice) * rate
-                    : avg;
-            const value = shares * price;
-            const invested = shares * avg;
-            const pl = value - invested;
-            const plPct = invested > 0 ? (pl / invested) * 100 : 0;
-            return {
-                t: h.asset.ticker,
-                name: h.asset.name,
-                cat: toCategory(h.asset.category),
-                value,
-                pl,
-                plPct,
-            };
-        })
+    const enriched = enrichHoldings(dbHoldings, rates);
+
+    const previewHoldings: HoldingPreviewItem[] = enriched
+        .map((h) => ({
+            t: h.t,
+            name: h.name,
+            cat: h.cat,
+            value: h.value,
+            pl: h.pl,
+            plPct: h.plPct,
+        }))
         .toSorted((a, b) => b.value - a.value)
         .slice(0, 5);
 
@@ -96,32 +89,17 @@ export default async function DashboardPage() {
         }),
     );
 
-    const topMovers: TopMoverItem[] = dbHoldings.map((h) => ({
-        t: h.asset.ticker,
-        cat: toCategory(h.asset.category),
-        price:
-            (h.asset.lastPrice != null
-                ? Number(h.asset.lastPrice)
-                : h.avgCost.toNumber()) * (rates.get(h.asset.currency) ?? 1),
-        day: h.asset.dayChangePercent
-            ? Number(h.asset.dayChangePercent)
-            : 0,
+    const topMovers: TopMoverItem[] = enriched.map((h) => ({
+        t: h.t,
+        cat: h.cat,
+        price: h.price,
+        day: h.day,
     }));
 
     const cash = portfolio.cashBalance.toNumber();
     const valueByCat = new Map<Category, number>();
-    for (const h of dbHoldings) {
-        const shares = h.shares.toNumber();
-        const price =
-            h.asset.lastPrice != null
-                ? Number(h.asset.lastPrice)
-                : h.avgCost.toNumber();
-        const rate = rates.get(h.asset.currency) ?? 1;
-        const cat = toCategory(h.asset.category);
-        valueByCat.set(
-            cat,
-            (valueByCat.get(cat) ?? 0) + shares * price * rate,
-        );
+    for (const h of enriched) {
+        valueByCat.set(h.cat, (valueByCat.get(h.cat) ?? 0) + h.value);
     }
     valueByCat.set('Cash', cash);
     const allocationTotal = [...valueByCat.values()].reduce(

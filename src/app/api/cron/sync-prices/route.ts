@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { syncAllAssetPrices } from '@/lib/repositories/asset.repository';
+import { syncAllAssetPrices } from '@/lib/repositories/asset-sync.repository';
 
 export async function GET(request: Request) {
     const authHeader = request.headers.get('authorization');

@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 
 import { getThemeAction } from '@/actions/settings.actions';
-import { THEMES, type Theme } from '@/features/settings/types';
+import { THEMES, type Theme } from '@/lib/preferences';
 
 const STORAGE_KEY = 'nordwell-theme';
 const DARK_QUERY = '(prefers-color-scheme: dark)';

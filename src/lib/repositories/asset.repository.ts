@@ -4,7 +4,6 @@ import {
     fetchYahooHistory,
     fetchYahooQuote,
     searchYahooEquities,
-    yahooFinance,
 } from '@/lib/market-data/yahoo';
 import type { AssetModel as Asset } from '../../../generated/prisma/models';
 import type { AssetCategory } from '../../../generated/prisma/enums';
@@ -22,20 +21,12 @@ import {
 import { unstable_cache } from 'next/cache';
 import type { Range } from '@/lib/market-data/range';
 import { RANGE_REVALIDATE_SECONDS } from '../market-data/range-config';
+import { toCategory } from '@/lib/categories';
+import type { AssetSearchResult } from '@/lib/asset-types';
 
 const STALE_AFTER_MS = 5 * 60 * 1000;
 const MAX_CRYPTO_RESULTS = 5;
 const MAX_SEARCH_RESULTS = 25;
-const COINGECKO_MARKETS_BATCH = 250;
-
-export interface AssetSearchResult {
-    t: string;
-    name: string;
-    cat: 'Stocks' | 'ETFs' | 'Crypto';
-    currency: string;
-    price: number | null;
-    day: number;
-}
 
 function toResult(a: {
     ticker: string;
@@ -48,12 +39,7 @@ function toResult(a: {
     return {
         t: a.ticker,
         name: a.name,
-        cat:
-            a.category === 'ETF'
-                ? 'ETFs'
-                : a.category === 'CRYPTO'
-                  ? 'Crypto'
-                  : 'Stocks',
+        cat: toCategory(a.category),
         currency: a.currency,
         price: a.lastPrice != null ? Number(a.lastPrice) : null,
         day: a.dayChangePercent ? Number(a.dayChangePercent) : 0,
@@ -264,10 +250,7 @@ export async function searchAssets(
         .map((r) => ({
             t: r.symbol,
             name: r.name,
-            cat:
-                r.category === 'ETF'
-                    ? ('ETFs' as const)
-                    : ('Stocks' as const),
+            cat: toCategory(r.category),
             currency: r.currency,
             price: r.price,
             day: r.dayChangePercent ?? 0,
@@ -303,120 +286,4 @@ export async function getAssetPriceHistory(asset: Asset, range: Range) {
         price: p.price,
         date: p.date instanceof Date ? p.date : new Date(p.date),
     }));
-}
-
-export interface SyncResult {
-    ticker: string;
-    status: 'ok' | 'error';
-    message?: string;
-}
-
-type PriceQuote = { price: number; dayChangePercent: number };
-
-/** Klucz wyniku: `Asset.ticker` dla Yahoo. */
-async function fetchYahooQuotes(assets: Asset[]) {
-    const quotes = await yahooFinance.quote(assets.map((a) => a.ticker));
-    const quoteArray = Array.isArray(quotes) ? quotes : [quotes];
-
-    return new Map<string, PriceQuote>(
-        quoteArray
-            .filter((q) => typeof q.regularMarketPrice === 'number')
-            .map((q) => [
-                q.symbol,
-                {
-                    price: q.regularMarketPrice as number,
-                    dayChangePercent:
-                        typeof q.regularMarketChangePercent === 'number'
-                            ? q.regularMarketChangePercent
-                            : 0,
-                },
-            ]),
-    );
-}
-
-/** Klucz wyniku: `Asset.coinGeckoId`. */
-async function fetchCryptoQuotes(assets: Asset[]) {
-    const ids = assets.flatMap((a) => (a.coinGeckoId ? [a.coinGeckoId] : []));
-    const quotes = new Map<string, PriceQuote>();
-
-    for (let i = 0; i < ids.length; i += COINGECKO_MARKETS_BATCH) {
-        const markets = await fetchCoinMarkets(
-            ids.slice(i, i + COINGECKO_MARKETS_BATCH),
-        );
-        for (const m of markets) {
-            if (m.price == null) continue;
-            quotes.set(m.id, {
-                price: m.price,
-                dayChangePercent: m.dayChangePercent ?? 0,
-            });
-        }
-    }
-    return quotes;
-}
-
-export async function syncAllAssetPrices(): Promise<SyncResult[]> {
-    const assets = await prisma.asset.findMany();
-    if (assets.length === 0) return [];
-
-    const cryptoAssets = assets.filter((a) => a.category === 'CRYPTO');
-    const marketAssets = assets.filter((a) => a.category !== 'CRYPTO');
-
-    // Każdy dostawca zawodzi niezależnie — awaria CoinGecko nie blokuje Yahoo.
-    const [yahoo, coingecko] = await Promise.all([
-        marketAssets.length > 0
-            ? fetchYahooQuotes(marketAssets).then(
-                  (quotes) => ({ quotes }),
-                  (err: unknown) => ({ error: String(err) }),
-              )
-            : { quotes: new Map<string, PriceQuote>() },
-        cryptoAssets.length > 0
-            ? fetchCryptoQuotes(cryptoAssets).then(
-                  (quotes) => ({ quotes }),
-                  (err: unknown) => ({ error: String(err) }),
-              )
-            : { quotes: new Map<string, PriceQuote>() },
-    ]);
-
-    const results: SyncResult[] = await Promise.all(
-        assets.map(async (asset) => {
-            const isCrypto = asset.category === 'CRYPTO';
-            const provider = isCrypto ? coingecko : yahoo;
-            const source = isCrypto ? 'CoinGecko' : 'Yahoo';
-
-            if ('error' in provider) {
-                return {
-                    ticker: asset.ticker,
-                    status: 'error' as const,
-                    message: provider.error,
-                };
-            }
-
-            const quote = provider.quotes.get(
-                isCrypto ? (asset.coinGeckoId ?? '') : asset.ticker,
-            );
-            if (!quote) {
-                return {
-                    ticker: asset.ticker,
-                    status: 'error' as const,
-                    message: `No quote returned by ${source}`,
-                };
-            }
-
-            await Promise.all([
-                prisma.asset.update({
-                    where: { id: asset.id },
-                    data: {
-                        lastPrice: quote.price,
-                        lastPriceAt: new Date(),
-                        dayChangePercent: quote.dayChangePercent,
-                    },
-                }),
-                prisma.priceSnapshot.create({
-                    data: { assetId: asset.id, price: quote.price },
-                }),
-            ]);
-            return { ticker: asset.ticker, status: 'ok' as const };
-        }),
-    );
-    return results;
 }

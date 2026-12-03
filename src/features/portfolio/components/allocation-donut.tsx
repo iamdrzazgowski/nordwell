@@ -4,7 +4,7 @@ import { Cell, Pie, PieChart, ResponsiveContainer } from 'recharts';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-import { CATEGORY_COLORS, type Category } from '@/lib/data';
+import { CATEGORY_COLORS, type Category } from '@/lib/categories';
 
 export interface AllocationSlice {
     name: Category;

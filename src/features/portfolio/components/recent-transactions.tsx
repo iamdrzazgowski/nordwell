@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { AvatarBadge } from '@/components/shared/avatar-badge';
-import type { Category } from '@/lib/data';
+import type { AssetCategory } from '@/lib/categories';
 import { fmtCurrency, fmtNum } from '@/lib/format';
 
 export interface RecentTransactionItem {
@@ -13,7 +13,7 @@ export interface RecentTransactionItem {
     date: string;
     t: string;
     name: string;
-    cat: Category;
+    cat: AssetCategory;
     type: 'buy' | 'sell';
     qty: number;
     price: number;

@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowUpRight, Search } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { AssetSearchField } from '@/components/shared/asset-search-field';
-import type { AssetSearchResult } from '@/lib/repositories/asset.repository';
+import type { AssetSearchResult } from '@/lib/asset-types';
 
 type GlobalSearchContextValue = {
     open: boolean;

@@ -56,7 +56,10 @@ export async function addFundsAction(balance: number): Promise<AddFundsState> {
     }
 }
 
-export async function buyAction(
+type TradeSide = 'buy' | 'sell';
+
+async function executeTrade(
+    side: TradeSide,
     ticker: string,
     quantity: number,
     price: number,
@@ -80,7 +83,8 @@ export async function buyAction(
         );
     }
 
-    await buyAsset(
+    const applyTrade = side === 'buy' ? buyAsset : sellAsset;
+    await applyTrade(
         portfolio.id,
         asset.id,
         parsed.data.quantity,
@@ -93,37 +97,18 @@ export async function buyAction(
     revalidatePath(`/asset/${parsed.data.ticker}`);
 }
 
+export async function buyAction(
+    ticker: string,
+    quantity: number,
+    price: number,
+) {
+    await executeTrade('buy', ticker, quantity, price);
+}
+
 export async function sellAction(
     ticker: string,
     quantity: number,
     price: number,
 ) {
-    const parsed = tradeSchema.safeParse({ ticker, quantity, price });
-    if (!parsed.success) {
-        throw new Error(parsed.error.issues[0]?.message ?? 'Invalid trade');
-    }
-
-    const [portfolio, asset] = await Promise.all([
-        requirePortfolio(),
-        getAssetByTicker(parsed.data.ticker),
-    ]);
-
-    const fxRate = await getFxRate(asset.currency, portfolio.baseCurrency);
-    if (fxRate == null) {
-        throw new Error(
-            `Exchange rate unavailable for ${asset.currency} to ${portfolio.baseCurrency}`,
-        );
-    }
-
-    await sellAsset(
-        portfolio.id,
-        asset.id,
-        parsed.data.quantity,
-        parsed.data.price,
-        fxRate,
-    );
-
-    revalidatePath('/');
-    revalidatePath('/portfolio');
-    revalidatePath(`/asset/${parsed.data.ticker}`);
+    await executeTrade('sell', ticker, quantity, price);
 }

@@ -1,8 +1,4 @@
-export const CURRENCIES = ['EUR', 'USD', 'PLN'] as const;
-export const THEMES = ['system', 'light', 'dark'] as const;
-
-export type Currency = (typeof CURRENCIES)[number];
-export type Theme = (typeof THEMES)[number];
+import type { Currency, Theme } from '@/lib/preferences';
 
 export type Settings = {
     name: string;
@@ -10,8 +6,6 @@ export type Settings = {
     currency: Currency;
     theme: Theme;
 };
-
-export type Preferences = Pick<Settings, 'currency' | 'theme'>;
 
 export type SectionId = 'profile' | 'preferences' | 'security' | 'data';
 
@@ -23,11 +17,4 @@ export const SECTION_FIELDS: Record<SectionId, (keyof Settings)[]> = {
     data: [],
 };
 
-export const DEFAULT_PREFERENCES: Preferences = {
-    currency: 'USD',
-    theme: 'system',
-};
-
-export function isCurrency(value: string): value is Currency {
-    return (CURRENCIES as readonly string[]).includes(value);
-}
+export type { Currency, Preferences, Theme } from '@/lib/preferences';

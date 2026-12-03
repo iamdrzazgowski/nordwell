@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useId, useState, useTransition } from 'react';
 import {
     Area,
     AreaChart,
@@ -50,7 +50,7 @@ export default function AssetPriceChart({
         : 0;
     const positive = endValue >= startValue;
     const stroke = positive ? 'var(--positive)' : 'var(--destructive)';
-    const gradId = `grad-${ticker}`;
+    const gradId = `grad-${useId().replace(/:/g, '')}`;
 
     return (
         <Card className='gap-5 p-5 md:p-6'>

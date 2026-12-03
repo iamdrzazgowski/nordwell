@@ -80,8 +80,3 @@ export async function getRatesToCurrency(
     );
     return new Map(entries);
 }
-
-/** Convert `amount` from one currency to another with a given rate. */
-export function convertWithRate(amount: number, rate: number): number {
-    return amount * rate;
-}
